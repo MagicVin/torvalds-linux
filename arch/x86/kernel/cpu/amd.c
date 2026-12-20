@@ -989,6 +989,14 @@ static void init_amd(struct cpuinfo_x86 *c)
 	if (cpu_has(c, X86_FEATURE_IRPERF) &&
 	    !cpu_has_amd_erratum(c, amd_erratum_1054))
 		msr_set_bit(MSR_K7_HWCR, MSR_K7_HWCR_IRPERF_EN_BIT);
+
+	/* Apply the divider mitigation only to Zen1 and Zen+. */
+	if (c->x86 == 0x17 &&
+	    (c->x86_model <= 0x2f ||
+	     (c->x86_model >= 0x50 && c->x86_model <= 0x5f))) {
+		pr_notice_once("AMD Zen1 FPDSS bug detected, enabling mitigation.\n");
+		msr_set_bit(MSR_AMD64_FP_CFG, MSR_AMD64_FP_CFG_ZEN1_DENORM_FIX_BIT);
+	}
 }
 
 #ifdef CONFIG_X86_32
